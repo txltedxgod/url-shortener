@@ -1,5 +1,7 @@
 # ✂️ URL Shortener with Analytics
 
+[English](README.md) · [Українська](README.uk.md)
+
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
