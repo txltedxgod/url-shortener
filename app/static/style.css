@@ -59,18 +59,48 @@ body {
 
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; }
-.logo { font-size: 1.5rem; }
+.logo { display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
 
-.theme-toggle {
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.lang-switch {
+  display: inline-flex;
   background: var(--bg-elev-2);
   border: 1px solid var(--border);
   border-radius: 999px;
+  padding: 2px;
+}
+
+.lang-btn {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.lang-btn:hover { color: var(--text); }
+.lang-btn.active { background: var(--accent); color: #fff; }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
   width: 42px; height: 42px;
   cursor: pointer;
-  font-size: 1.1rem;
   transition: transform var(--transition), background var(--transition);
 }
 .theme-toggle:hover { transform: scale(1.08); }
+.theme-icon { display: inline-flex; align-items: center; justify-content: center; }
 
 .container {
   max-width: 1080px;
@@ -121,6 +151,10 @@ input:focus, select:focus {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: none;
   border-radius: var(--radius-sm);
   padding: 11px 18px;

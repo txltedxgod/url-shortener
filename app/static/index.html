@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,60 +10,81 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="logo">✂️</span>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      </span>
       <h1>Shortener</h1>
     </div>
-    <button id="theme-toggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
-      <span class="theme-icon">🌙</span>
-    </button>
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langGroupLabel">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UK</button>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <span class="theme-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main class="container">
     <section class="card create-card">
-      <h2>Create short link</h2>
+      <h2 data-i18n="createHeading">Create short link</h2>
       <form id="shorten-form" class="shorten-form">
         <div class="field full">
-          <label for="url">Long URL</label>
+          <label for="url" data-i18n="longUrlLabel">Long URL</label>
           <input type="url" id="url" name="url" placeholder="https://example.com/very/long/path" required />
         </div>
         <div class="field">
-          <label for="alias">Custom alias <span class="muted">(optional)</span></label>
+          <label for="alias"><span data-i18n="aliasLabel">Custom alias</span> <span class="muted" data-i18n="optional">(optional)</span></label>
           <input type="text" id="alias" name="alias" placeholder="my-link" pattern="[A-Za-z0-9_-]+" />
         </div>
         <div class="field">
-          <label for="ttl">TTL <span class="muted">(optional)</span></label>
+          <label for="ttl"><span data-i18n="ttlLabel">TTL</span> <span class="muted" data-i18n="optional">(optional)</span></label>
           <select id="ttl" name="ttl">
-            <option value="">Never expires</option>
-            <option value="3600">1 hour</option>
-            <option value="86400">1 day</option>
-            <option value="604800">7 days</option>
-            <option value="2592000">30 days</option>
+            <option value="" data-i18n="ttlNever">Never expires</option>
+            <option value="3600" data-i18n="ttl1h">1 hour</option>
+            <option value="86400" data-i18n="ttl1d">1 day</option>
+            <option value="604800" data-i18n="ttl7d">7 days</option>
+            <option value="2592000" data-i18n="ttl30d">30 days</option>
           </select>
         </div>
-        <button type="submit" class="btn primary">Shorten</button>
+        <button type="submit" class="btn primary" data-i18n="shortenBtn">Shorten</button>
       </form>
       <div id="create-result" class="create-result hidden"></div>
     </section>
 
     <section class="card">
       <div class="section-head">
-        <h2>Your links</h2>
-        <button id="refresh" class="btn ghost">↻ Refresh</button>
+        <h2 data-i18n="yourLinks">Your links</h2>
+        <button id="refresh" class="btn ghost" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          <span data-i18n="refresh">Refresh</span>
+        </button>
       </div>
       <div class="table-wrap">
         <table class="links-table">
           <thead>
             <tr>
-              <th>Short</th>
-              <th>Destination</th>
-              <th>Clicks</th>
-              <th>Status</th>
-              <th>Created</th>
+              <th data-i18n="thShort">Short</th>
+              <th data-i18n="thDestination">Destination</th>
+              <th data-i18n="thClicks">Clicks</th>
+              <th data-i18n="thStatus">Status</th>
+              <th data-i18n="thCreated">Created</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="links-body">
-            <tr><td colspan="6" class="empty">Loading…</td></tr>
+            <tr><td colspan="6" class="empty" data-i18n="loading">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -71,19 +92,25 @@
 
     <section id="analytics" class="card analytics hidden">
       <div class="section-head">
-        <h2>Analytics — <span id="analytics-code" class="mono"></span></h2>
-        <button id="close-analytics" class="btn ghost">✕ Close</button>
+        <h2><span data-i18n="analyticsTitle">Analytics</span> — <span id="analytics-code" class="mono"></span></h2>
+        <button id="close-analytics" class="btn ghost" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span data-i18n="close">Close</span>
+        </button>
       </div>
       <div class="stats-row">
-        <div class="stat"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total clicks</span></div>
-        <div class="stat"><span class="stat-value" id="stat-unique">0</span><span class="stat-label">Unique visitors</span></div>
+        <div class="stat"><span class="stat-value" id="stat-total">0</span><span class="stat-label" data-i18n="totalClicks">Total clicks</span></div>
+        <div class="stat"><span class="stat-value" id="stat-unique">0</span><span class="stat-label" data-i18n="uniqueVisitors">Unique visitors</span></div>
       </div>
       <div class="charts-grid">
-        <div class="chart-box wide"><h3>Clicks over time</h3><canvas id="chart-timeseries"></canvas></div>
-        <div class="chart-box"><h3>Top referrers</h3><canvas id="chart-referrers"></canvas></div>
-        <div class="chart-box"><h3>Devices</h3><canvas id="chart-devices"></canvas></div>
-        <div class="chart-box"><h3>Countries</h3><canvas id="chart-countries"></canvas></div>
-        <div class="chart-box"><h3>Browsers</h3><canvas id="chart-browsers"></canvas></div>
+        <div class="chart-box wide"><h3 data-i18n="clicksOverTime">Clicks over time</h3><canvas id="chart-timeseries"></canvas></div>
+        <div class="chart-box"><h3 data-i18n="topReferrers">Top referrers</h3><canvas id="chart-referrers"></canvas></div>
+        <div class="chart-box"><h3 data-i18n="devices">Devices</h3><canvas id="chart-devices"></canvas></div>
+        <div class="chart-box"><h3 data-i18n="countries">Countries</h3><canvas id="chart-countries"></canvas></div>
+        <div class="chart-box"><h3 data-i18n="browsers">Browsers</h3><canvas id="chart-browsers"></canvas></div>
       </div>
     </section>
   </main>

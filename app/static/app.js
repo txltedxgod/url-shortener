@@ -10,22 +10,187 @@ const API = {
   qr: (code) => `/api/links/${encodeURIComponent(code)}/qr`,
 };
 
+const THEME_ICONS = {
+  light:
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  dark:
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+};
+
+const I18N = {
+  en: {
+    pageTitle: "URL Shortener — Dashboard",
+    langGroupLabel: "Language",
+    toggleTheme: "Toggle theme",
+    createHeading: "Create short link",
+    longUrlLabel: "Long URL",
+    aliasLabel: "Custom alias",
+    optional: "(optional)",
+    ttlLabel: "TTL",
+    ttlNever: "Never expires",
+    ttl1h: "1 hour",
+    ttl1d: "1 day",
+    ttl7d: "7 days",
+    ttl30d: "30 days",
+    shortenBtn: "Shorten",
+    yourLinks: "Your links",
+    refresh: "Refresh",
+    thShort: "Short",
+    thDestination: "Destination",
+    thClicks: "Clicks",
+    thStatus: "Status",
+    thCreated: "Created",
+    loading: "Loading…",
+    emptyLinks: "No links yet — create your first one above.",
+    analyticsTitle: "Analytics",
+    close: "Close",
+    totalClicks: "Total clicks",
+    uniqueVisitors: "Unique visitors",
+    clicksOverTime: "Clicks over time",
+    topReferrers: "Top referrers",
+    devices: "Devices",
+    countries: "Countries",
+    browsers: "Browsers",
+    statusActive: "active",
+    statusInactive: "inactive",
+    statusExpired: "expired",
+    stats: "Stats",
+    copy: "Copy",
+    enable: "Enable",
+    disable: "Disable",
+    delete: "Delete",
+    qrAlt: "QR code",
+    linkCreated: "Short link created",
+    copied: "Copied to clipboard",
+    copyFailed: "Failed to copy",
+    linkEnabled: "Link enabled",
+    linkDisabled: "Link disabled",
+    linkDeleted: "Link deleted",
+    confirmDelete: (code) => `Delete /${code}? This cannot be undone.`,
+    requestFailed: (status) => `Request failed (${status})`,
+    chartClicksLabel: "Clicks",
+  },
+  uk: {
+    pageTitle: "Скорочувач URL — Панель керування",
+    langGroupLabel: "Мова",
+    toggleTheme: "Змінити тему",
+    createHeading: "Створити коротке посилання",
+    longUrlLabel: "Довгий URL",
+    aliasLabel: "Власний аліас",
+    optional: "(необов'язково)",
+    ttlLabel: "Термін дії",
+    ttlNever: "Без обмеження",
+    ttl1h: "1 година",
+    ttl1d: "1 день",
+    ttl7d: "7 днів",
+    ttl30d: "30 днів",
+    shortenBtn: "Скоротити",
+    yourLinks: "Ваші посилання",
+    refresh: "Оновити",
+    thShort: "Коротке",
+    thDestination: "Призначення",
+    thClicks: "Переходи",
+    thStatus: "Статус",
+    thCreated: "Створено",
+    loading: "Завантаження…",
+    emptyLinks: "Посилань ще немає — створіть перше вище.",
+    analyticsTitle: "Аналітика",
+    close: "Закрити",
+    totalClicks: "Усього переходів",
+    uniqueVisitors: "Унікальні відвідувачі",
+    clicksOverTime: "Переходи за часом",
+    topReferrers: "Топ джерел",
+    devices: "Пристрої",
+    countries: "Країни",
+    browsers: "Браузери",
+    statusActive: "активне",
+    statusInactive: "неактивне",
+    statusExpired: "прострочене",
+    stats: "Статистика",
+    copy: "Копіювати",
+    enable: "Увімкнути",
+    disable: "Вимкнути",
+    delete: "Видалити",
+    qrAlt: "QR-код",
+    linkCreated: "Коротке посилання створено",
+    copied: "Скопійовано до буфера обміну",
+    copyFailed: "Не вдалося скопіювати",
+    linkEnabled: "Посилання увімкнено",
+    linkDisabled: "Посилання вимкнено",
+    linkDeleted: "Посилання видалено",
+    confirmDelete: (code) => `Видалити /${code}? Цю дію не можна скасувати.`,
+    requestFailed: (status) => `Помилка запиту (${status})`,
+    chartClicksLabel: "Переходи",
+  },
+};
+
 const charts = {};
 let activeCode = null;
+let lastCreatedLink = null;
+let currentLang = "en";
+
+function getStoredLang() {
+  const stored = localStorage.getItem("lang");
+  return stored === "uk" || stored === "en" ? stored : "en";
+}
+
+function t(key, ...args) {
+  const dict = I18N[currentLang] || I18N.en;
+  const val = dict[key] !== undefined ? dict[key] : I18N.en[key];
+  return typeof val === "function" ? val(...args) : val;
+}
 
 // ---------- Theme ----------
 const themeToggle = document.getElementById("theme-toggle");
 function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("theme", theme);
-  themeToggle.querySelector(".theme-icon").textContent = theme === "dark" ? "\uD83C\uDF19" : "\u2600\uFE0F";
+  const normalized = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", normalized);
+  localStorage.setItem("theme", normalized);
+  themeToggle.querySelector(".theme-icon").innerHTML = THEME_ICONS[normalized];
 }
 themeToggle.addEventListener("click", () => {
   const current = document.documentElement.getAttribute("data-theme");
   applyTheme(current === "dark" ? "light" : "dark");
   if (activeCode) loadAnalytics(activeCode); // re-render charts with new palette
 });
-applyTheme(localStorage.getItem("theme") || "dark");
+applyTheme(localStorage.getItem("theme") || "light");
+
+// ---------- Localization ----------
+function applyLanguage(lang) {
+  currentLang = lang === "uk" ? "uk" : "en";
+  localStorage.setItem("lang", currentLang);
+  document.documentElement.lang = currentLang;
+  document.title = t("pageTitle");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    el.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+  });
+  themeToggle.setAttribute("title", t("toggleTheme"));
+  themeToggle.setAttribute("aria-label", t("toggleTheme"));
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    const active = btn.dataset.lang === currentLang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  if (lastCreatedLink && !document.getElementById("create-result").classList.contains("hidden")) {
+    showCreateResult(lastCreatedLink);
+  }
+}
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.lang === currentLang) return;
+    applyLanguage(btn.dataset.lang);
+    loadLinks();
+    if (activeCode) loadAnalytics(activeCode);
+  });
+});
 
 // ---------- Helpers ----------
 function toast(message, kind = "") {
@@ -41,7 +206,7 @@ async function api(url, options = {}) {
     ...options,
   });
   if (!res.ok) {
-    let detail = `Request failed (${res.status})`;
+    let detail = t("requestFailed", res.status);
     try { const body = await res.json(); detail = body.detail || detail; } catch (_) {}
     throw new Error(detail);
   }
@@ -50,14 +215,15 @@ async function api(url, options = {}) {
 
 function fmtDate(iso) {
   const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const locale = currentLang === "uk" ? "uk-UA" : "en-US";
+  return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 function statusBadge(link) {
-  if (!link.is_active) return '<span class="badge inactive">inactive</span>';
+  if (!link.is_active) return `<span class="badge inactive">${escapeHtml(t("statusInactive"))}</span>`;
   if (link.expires_at && new Date(link.expires_at) <= new Date())
-    return '<span class="badge expired">expired</span>';
-  return '<span class="badge active">active</span>';
+    return `<span class="badge expired">${escapeHtml(t("statusExpired"))}</span>`;
+  return `<span class="badge active">${escapeHtml(t("statusActive"))}</span>`;
 }
 
 function cssVar(name) {
@@ -82,9 +248,10 @@ document.getElementById("shorten-form").addEventListener("submit", async (e) => 
 
   try {
     const link = await api(API.shorten, { method: "POST", body: JSON.stringify(payload) });
+    lastCreatedLink = link;
     showCreateResult(link);
     document.getElementById("shorten-form").reset();
-    toast("Short link created", "success");
+    toast(t("linkCreated"), "success");
     loadLinks();
   } catch (err) {
     toast(err.message, "error");
@@ -94,18 +261,20 @@ document.getElementById("shorten-form").addEventListener("submit", async (e) => 
 function showCreateResult(link) {
   const box = document.getElementById("create-result");
   box.innerHTML = `
-    <img src="${API.qr(link.code)}" alt="QR code" />
+    <img src="${API.qr(link.code)}" alt="${escapeHtml(t("qrAlt"))}" />
     <div class="grow">
-      <div class="short-link">${link.short_url}</div>
+      <div class="short-link">${escapeHtml(link.short_url)}</div>
       <div class="muted" style="margin-top:6px">→ ${escapeHtml(link.original_url)}</div>
     </div>
-    <button class="btn ghost tiny" data-copy="${link.short_url}">Copy</button>`;
+    <button class="btn ghost tiny" type="button" data-copy="${escapeHtml(link.short_url)}">${escapeHtml(t("copy"))}</button>`;
   box.classList.remove("hidden");
-  box.querySelector("[data-copy]").addEventListener("click", (e) => copy(e.target.dataset.copy));
+  box.querySelector("[data-copy]").addEventListener("click", (e) => copy(e.currentTarget.dataset.copy));
 }
 
 function copy(text) {
-  navigator.clipboard.writeText(text).then(() => toast("Copied to clipboard", "success"));
+  navigator.clipboard.writeText(text)
+    .then(() => toast(t("copied"), "success"))
+    .catch(() => toast(t("copyFailed"), "error"));
 }
 
 function escapeHtml(str) {
@@ -120,7 +289,7 @@ async function loadLinks() {
   try {
     const data = await api(`${API.links}?limit=100&offset=0`);
     if (!data.items.length) {
-      body.innerHTML = '<tr><td colspan="6" class="empty">No links yet — create your first one above.</td></tr>';
+      body.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(t("emptyLinks"))}</td></tr>`;
       return;
     }
     body.innerHTML = data.items.map(rowHtml).join("");
@@ -131,19 +300,20 @@ async function loadLinks() {
 }
 
 function rowHtml(link) {
+  const toggleLabel = link.is_active ? t("disable") : t("enable");
   return `
-    <tr data-code="${link.code}">
-      <td><a href="${link.short_url}" target="_blank" rel="noopener" class="mono">/${link.code}</a></td>
+    <tr data-code="${escapeHtml(link.code)}" data-active="${link.is_active ? "1" : "0"}">
+      <td><a href="${escapeHtml(link.short_url)}" target="_blank" rel="noopener" class="mono">/${escapeHtml(link.code)}</a></td>
       <td class="dest" title="${escapeHtml(link.original_url)}">${escapeHtml(link.original_url)}</td>
       <td>${link.click_count}</td>
       <td>${statusBadge(link)}</td>
       <td>${fmtDate(link.created_at)}</td>
       <td>
         <div class="row-actions">
-          <button class="btn ghost tiny" data-action="stats">Stats</button>
-          <button class="btn ghost tiny" data-action="copy">Copy</button>
-          <button class="btn ghost tiny" data-action="toggle">${link.is_active ? "Disable" : "Enable"}</button>
-          <button class="btn ghost tiny danger" data-action="delete">Delete</button>
+          <button class="btn ghost tiny" type="button" data-action="stats">${escapeHtml(t("stats"))}</button>
+          <button class="btn ghost tiny" type="button" data-action="copy">${escapeHtml(t("copy"))}</button>
+          <button class="btn ghost tiny" type="button" data-action="toggle">${escapeHtml(toggleLabel)}</button>
+          <button class="btn ghost tiny danger" type="button" data-action="delete">${escapeHtml(t("delete"))}</button>
         </div>
       </td>
     </tr>`;
@@ -152,7 +322,7 @@ function rowHtml(link) {
 function bindRowActions() {
   document.querySelectorAll("#links-body tr").forEach((tr) => {
     const code = tr.dataset.code;
-    const link = tr.querySelector('a').getAttribute('href');
+    const link = tr.querySelector("a").getAttribute("href");
     tr.querySelector('[data-action="stats"]').addEventListener("click", () => openAnalytics(code));
     tr.querySelector('[data-action="copy"]').addEventListener("click", () => copy(link));
     tr.querySelector('[data-action="toggle"]').addEventListener("click", () => toggleLink(code, tr));
@@ -161,10 +331,10 @@ function bindRowActions() {
 }
 
 async function toggleLink(code, tr) {
-  const isEnabling = tr.querySelector('[data-action="toggle"]').textContent === "Enable";
+  const isEnabling = tr.dataset.active !== "1";
   try {
     await api(isEnabling ? API.activate(code) : API.deactivate(code), { method: "PATCH" });
-    toast(isEnabling ? "Link enabled" : "Link disabled", "success");
+    toast(isEnabling ? t("linkEnabled") : t("linkDisabled"), "success");
     loadLinks();
   } catch (err) {
     toast(err.message, "error");
@@ -172,10 +342,10 @@ async function toggleLink(code, tr) {
 }
 
 async function deleteLink(code) {
-  if (!confirm(`Delete /${code}? This cannot be undone.`)) return;
+  if (!confirm(t("confirmDelete", code))) return;
   try {
     await api(API.link(code), { method: "DELETE" });
-    toast("Link deleted", "success");
+    toast(t("linkDeleted"), "success");
     if (activeCode === code) closeAnalytics();
     loadLinks();
   } catch (err) {
@@ -226,7 +396,7 @@ function renderLine(id, labels, values) {
   const ctx = document.getElementById(id);
   charts[id] = new Chart(ctx, {
     type: "line",
-    data: { labels, datasets: [{ label: "Clicks", data: values, borderColor: "#5b8cff", backgroundColor: "rgba(91,140,255,0.15)", fill: true, tension: 0.35, pointRadius: 3 }] },
+    data: { labels, datasets: [{ label: t("chartClicksLabel"), data: values, borderColor: "#5b8cff", backgroundColor: "rgba(91,140,255,0.15)", fill: true, tension: 0.35, pointRadius: 3 }] },
     options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
   });
 }
@@ -252,5 +422,6 @@ function renderDoughnut(id, items) {
 }
 
 // ---------- Init ----------
+applyLanguage(getStoredLang());
 document.getElementById("refresh").addEventListener("click", loadLinks);
 loadLinks();

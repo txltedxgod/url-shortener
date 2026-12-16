@@ -1,5 +1,7 @@
 # ✂️ URL Shortener with Analytics
 
+[English](README.md) · [Українська](README.uk.md)
+
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
@@ -173,19 +175,6 @@ pytest -q
 ```
 
 Unit tests cover base62 round-tripping, user-agent parsing, and request validation.
-
----
-
-## Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "feat: production-grade URL shortener with analytics"
-git branch -M main
-git remote add origin https://github.com/txltedxgod/url-shortener.git
-git push -u origin main
-```
 
 ---
 
