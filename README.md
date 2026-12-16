@@ -178,19 +178,6 @@ Unit tests cover base62 round-tripping, user-agent parsing, and request validati
 
 ---
 
-## Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "feat: production-grade URL shortener with analytics"
-git branch -M main
-git remote add origin https://github.com/txltedxgod/url-shortener.git
-git push -u origin main
-```
-
----
-
 ## Notes on design decisions
 
 - **Redirect stays hot:** resolution is cache-first; negative lookups are cached briefly to prevent cache penetration; click writes are backgrounded.
